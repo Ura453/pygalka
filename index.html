@@ -29,17 +29,31 @@
         .blink { animation: blinker 1s linear infinite; }
         @keyframes blinker { 50% { opacity: 0; } }
         
+        /* Стили для кнопки ОК */
+        #lockBtn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #ff0000; /* Красный фон */
+            color: white;
+            border: 1px solid #ff0000;
+            font-size: 18px;
+            cursor: pointer;
+            box-shadow: 0 0 15px #ff0000; /* Красное свечение */
+            font-weight: bold;
+        }
+
         /* Оверлей для блокировки */
         #lock-screen {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.9);
+            background: rgba(0,0,0,0.95);
             z-index: 9999;
             display: none;
             justify-content: center;
             align-items: center;
             color: white;
             font-size: 20px;
+            flex-direction: column;
         }
     </style>
 </head>
@@ -53,7 +67,7 @@
     <!-- Блокирующий экран -->
     <div id="lock-screen">
         ВЫХОД ЗАБЛОКИРОВАН<br>
-        <button onclick="closeLock()" style="margin-top:20px; padding:10px;">ОК</button>
+        <button id="lockBtn" onclick="closeLock()">OK</button>
     </div>
 
     <script>
