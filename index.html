@@ -14,19 +14,20 @@
             font-family: 'Courier New', Courier, monospace;
             height: 100vh;
             width: 100vw;
-            overflow: hidden;
+            overflow: hidden; /* Блокировка скролла */
             display: flex;
             justify-content: center;
             align-items: center;
             text-align: center;
             user-select: none;
             -webkit-user-select: none;
-            touch-action: none; /* Блокировка жестов */
+            touch-action: none; /* Ключевое свойство для блокировки жестов */
         }
 
         .container {
             z-index: 9999;
             position: relative;
+            padding: 20px;
         }
 
         h1 {
@@ -36,12 +37,14 @@
             animation: blink 0.5s infinite alternate;
             margin-bottom: 20px;
             padding: 0 10px;
+            text-transform: uppercase;
         }
 
         p {
             font-size: 16px;
             color: #ccc;
             line-height: 1.5;
+            margin-top: 0;
         }
 
         .eye {
@@ -70,7 +73,7 @@
     <p>Твои данные отправлены.<br>Выхода нет.</p>
 </div>
 
-<!-- Звук помех (опционально) -->
+<!-- Звук помех -->
 <audio id="bgSound" loop>
     <source src="https://www.soundjay.com/misc/sounds/mystery-mystery-01.mp3" type="audio/mpeg">
 </audio>
@@ -82,20 +85,14 @@
         if (elem.requestFullscreen) {
             elem.requestFullscreen();
         } else if (elem.webkitRequestFullscreen) {
+            // Для Safari/старых версий Chrome
             elem.webkitRequestFullscreen();
         }
     }
 
-    // 2. Блокировка кнопки "Назад" (Android Back Button)
-    window.addEventListener('popstate', function(e) {
-        history.pushState(null, null, location.href);
-        setTimeout(() => {
-            alert("Выход заблокирован.");
-        }, 100);
-    });
-
-    // 3. Инициализация
+    // 2. Инициализация
     window.onload = function() {
+        // Пытаемся запустить полный экран
         goFullscreen();
 
         // Вибрация
@@ -103,17 +100,34 @@
             navigator.vibrate([200, 100, 200]);
         }
 
-        // Двойная блокировка истории
+        // Двойная блокировка истории (для кнопки "Назад")
         history.pushState(null, null, location.href);
+        
         window.onpopstate = function () {
-            history.go(1);
+            history.pushState(null, null, location.href);
+            alert("ВЫХОД ЗАБЛОКИРОВАН");
         };
 
         // Запуск звука при первом касании
         document.body.addEventListener('click', function() {
-            document.getElementById('bgSound').play().catch(e => console.log(e));
+            var audio = document.getElementById("bgSound");
+            if(audio) {
+                audio.play().catch(e => console.log("Audio error:", e));
+            }
         }, { once: true });
     };
+
+    // 3. Блокировка свайпа назад (жесты навигации)
+    document.addEventListener('touchstart', handleTouchStart, false);
+    document.addEventListener('touchmove', handleTouchMove, false);
+
+    function handleTouchStart(evt) {
+        evt.preventDefault();
+    }
+
+    function handleTouchMove(evt) {
+        evt.preventDefault();
+    }
 </script>
 
 </body>
