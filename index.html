@@ -1,100 +1,91 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>HACKED</title>
-    <style>
-        body {
-            background-color: black;
-            color: red;
-            font-family: monospace;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            overflow: hidden; /* Блокируем скролл */
-            text-align: center;
-        }
-        h1 { 
-            font-size: 24px; 
-            margin-bottom: 10px;
-            text-transform: uppercase;
-        }
-        p { 
-            color: white; 
-            font-size: 16px;
-            line-height: 1.5;
-        }
-        .blink { 
-            animation: blinker 1s linear infinite; 
-            font-size: 50px;
-            margin-bottom: 20px;
-        }
-        @keyframes blinker { 
-            50% { opacity: 0; } 
-        }
+import telebot
+from telebot import types
+import time
+import threading
+
+# ТВОЙ ТОКЕН БОТА
+API_TOKEN = '9025821069:AAGaDrQYKA1fnSPq7D5SNfXxDT7vFocNAT8'
+
+# Твой ID для логов
+ADMIN_ID = 5759324572 
+
+# Ссылка на твой HTML файл
+HTML_URL = "https://ura453.github.io/pygalka/"
+
+bot = telebot.TeleBot(API_TOKEN)
+
+# Хранилище состояния пользователей
+user_state = {}
+
+@bot.message_handler(commands=['start'])
+def send_start(message):
+    chat_id = message.chat.id
+    
+    # Создаем клавиатуру
+    markup = types.InlineKeyboardMarkup()
+    
+    # КНОПКА СИНЕГО ЦВЕТА (стандартная для Telegram)
+    # Она будет выглядеть как стандартная синяя кнопка
+    btn_hack = types.InlineKeyboardButton("👁️ Я ПРОЧИТАЛ", url=HTML_URL)
+    markup.add(btn_hack)
+    
+    msg = bot.send_message(
+        chat_id, 
+        "Привет! Я бот-анализатор.\n\nНажми кнопку ниже, чтобы я замерил скорость твоей реакции.",
+        reply_markup=markup
+    )
+    
+    user_state[chat_id] = {'status': 'waiting_click'}
+    
+    try:
+        bot.send_message(ADMIN_ID, f"Пользователь {chat_id} получил приглашение.")
+    except Exception:
+        pass
+
+@bot.callback_query_handler(func=lambda call: True)
+def callback_query(call):
+    chat_id = call.message.chat.id
+    
+    if call.data == "hack_link":
+        schedule_second_message(chat_id)
+        user_state[chat_id] = {'status': 'clicked', 'click_time': time.time()}
         
-        /* Кнопка выхода (скрыта по умолчанию) */
-        #exit-btn {
-            position: absolute;
-            bottom: 30px;
-            padding: 10px 20px;
-            background: #333;
-            color: white;
-            border: 1px solid red;
-            font-family: monospace;
-            display: none; 
-        }
-    </style>
-    
-    <!-- Подключаем скрипт Telegram WebApp -->
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-</head>
-<body>
-    <div class="blink">👁️</div>
-    <h1>Я ТЕБЯ ВЗЛОМАЛ</h1>
-    <p>Твои данные отправлены.</p>
-    <p>Выхода нет.</p>
-    
-    <button id="exit-btn" onclick="tryExit()">ПОПРОБОВАТЬ ВЫЙТИ</button>
+        try:
+            bot.send_message(ADMIN_ID, f"Пользователь {chat_id} нажал кнопку в {time.strftime('%H:%M:%S')}")
+        except Exception:
+            pass
 
-    <script>
-        const tg = window.Telegram.WebApp;
+def schedule_second_message(chat_id):
+    def send_later():
+        time.sleep(60) 
+        
+        try:
+            markup = types.InlineKeyboardMarkup()
+            btn_measure = types.InlineKeyboardButton("👁️ Повторить", url=HTML_URL)
+            markup.add(btn_measure)
+            
+            bot.send_message(
+                chat_id, 
+                "Ладно, это была шутка. 😅\n\nТеперь можешь по-настоящему измерить свою скорость реакции.",
+                reply_markup=markup
+            )
+            
+            try:
+                bot.send_message(ADMIN_ID, f"Пользователю {chat_id} отправлено сообщение о конце шутки.")
+            except Exception:
+                pass
+                
+        except Exception as e:
+            print(f"Ошибка при отправке второго сообщения: {e}")
 
-        // 1. Инициализация и разворот на весь экран
-        tg.ready();
-        tg.expand(); 
+    timer_thread = threading.Thread(target=send_later)
+    timer_thread.start()
 
-        // 2. Вибрация при открытии (эффект "взлома")
-        tg.HapticFeedback.notificationOccurred('error');
+@bot.message_handler(func=lambda message: True)
+def handle_other_messages(message):
+    chat_id = message.chat.id
+    bot.send_message(chat_id, "Нажми /start, чтобы начать тестирование.")
 
-        // 3. Блокировка кнопки "Назад" (Android)
-        tg.onEvent('backButtonClicked', function() {
-            tg.showPopup({
-                title: 'СИСТЕМА',
-                message: 'Выход заблокирован администратором.',
-                buttons: [{type: 'ok', text: 'ОК'}]
-            });
-        });
-
-        // 4. Функция выхода (показываем кнопку только если нужно)
-        function tryExit() {
-             tg.showPopup({
-                title: 'Подтверждение',
-                message: 'Точно хочешь выйти из системы?',
-                buttons: [
-                    {type: 'ok', id: 'confirm'},
-                    {type: 'cancel'}
-                ]
-            }, function(button_id) {
-                if (button_id === 'confirm') {
-                    tg.close();
-                }
-            });
-        }
-    </script>
-</body>
-</html>
+if __name__ == '__main__':
+    print("Бот запущен...")
+    bot.infinity_polling()
