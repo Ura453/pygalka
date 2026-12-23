@@ -15,62 +15,73 @@
             align-items: center;
             height: 100vh;
             margin: 0;
-            overflow: hidden; /* Чтобы нельзя было скроллить */
+            overflow: hidden; /* Блокируем скролл */
+            text-align: center;
         }
-        h1 { font-size: 24px; text-align: center; }
-        p { color: white; text-align: center; }
-        .blink { animation: blinker 1s linear infinite; }
-        @keyframes blinker { 50% { opacity: 0; } }
+        h1 { 
+            font-size: 24px; 
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        p { 
+            color: white; 
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        .blink { 
+            animation: blinker 1s linear infinite; 
+            font-size: 50px;
+            margin-bottom: 20px;
+        }
+        @keyframes blinker { 
+            50% { opacity: 0; } 
+        }
         
-        /* Кнопка выхода, которая будет видна только если нажать */
+        /* Кнопка выхода (скрыта по умолчанию) */
         #exit-btn {
             position: absolute;
-            bottom: 20px;
+            bottom: 30px;
             padding: 10px 20px;
             background: #333;
             color: white;
             border: 1px solid red;
-            display: none; /* Скрыта по умолчанию */
+            font-family: monospace;
+            display: none; 
         }
     </style>
-    <!-- Подключаем скрипт Telegram -->
+    
+    <!-- Подключаем скрипт Telegram WebApp -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
-    <div class="blink" style="font-size: 50px;">👁️</div>
+    <div class="blink">👁️</div>
     <h1>Я ТЕБЯ ВЗЛОМАЛ</h1>
     <p>Твои данные отправлены.</p>
     <p>Выхода нет.</p>
     
-    <button id="exit-btn" onclick="closeApp()">ПОПРОБОВАТЬ ВЫЙТИ</button>
+    <button id="exit-btn" onclick="tryExit()">ПОПРОБОВАТЬ ВЫЙТИ</button>
 
     <script>
         const tg = window.Telegram.WebApp;
 
-        // 1. Инициализация
+        // 1. Инициализация и разворот на весь экран
         tg.ready();
-        tg.expand(); // Развернуть на весь экран
+        tg.expand(); 
 
-        // 2. Блокировка кнопки "Назад" (Android)
-        tg.BackEvent; 
-        tg.onEvent('backButtonClicked', function() {
-            tg.showPopup({
-                title: 'Система',
-                message: 'Выход заблокирован администратором.',
-                buttons: [{type: 'ok'}]
-            });
-            // Это предотвращает стандартное закрытие
-        });
-
-        // 3. Блокировка свайпа (если возможно) и вибрация
-        tg.MainButton.setText("ОБНОВИТЬ ДАННЫЕ");
-        tg.MainButton.show();
-        
-        // Вибрация при запуске для эффекта
+        // 2. Вибрация при открытии (эффект "взлома")
         tg.HapticFeedback.notificationOccurred('error');
 
-        // Функция закрытия (можно вызвать только по кнопке)
-        function closeApp() {
+        // 3. Блокировка кнопки "Назад" (Android)
+        tg.onEvent('backButtonClicked', function() {
+            tg.showPopup({
+                title: 'СИСТЕМА',
+                message: 'Выход заблокирован администратором.',
+                buttons: [{type: 'ok', text: 'ОК'}]
+            });
+        });
+
+        // 4. Функция выхода (показываем кнопку только если нужно)
+        function tryExit() {
              tg.showPopup({
                 title: 'Подтверждение',
                 message: 'Точно хочешь выйти из системы?',
