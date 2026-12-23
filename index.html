@@ -2,9 +2,8 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <!-- Запрещаем зум и скролл -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>System Critical</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>HACKED</title>
     <style>
         body {
             margin: 0;
@@ -12,50 +11,49 @@
             background-color: #000;
             color: #fff;
             font-family: 'Courier New', Courier, monospace;
-            height: 100vh;
+            height: 100dvh;
             width: 100vw;
-            overflow: hidden; /* Блокировка скролла */
+            overflow: hidden !important;
             display: flex;
             justify-content: center;
             align-items: center;
             text-align: center;
             user-select: none;
             -webkit-user-select: none;
-            touch-action: none; /* Ключевое свойство для блокировки жестов */
+            touch-action: none;
+            overscroll-behavior: contain;
         }
 
         .container {
-            z-index: 9999;
+            z-index: 999999;
             position: relative;
-            padding: 20px;
+            pointer-events: auto;
         }
 
         h1 {
-            font-size: 35px;
+            font-size: 28px;
             color: #ff0000;
             text-shadow: 0 0 10px #ff0000;
             animation: blink 0.5s infinite alternate;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
             padding: 0 10px;
-            text-transform: uppercase;
         }
 
         p {
             font-size: 16px;
             color: #ccc;
-            line-height: 1.5;
-            margin-top: 0;
+            line-height: 1.4;
         }
 
         .eye {
-            font-size: 80px;
-            margin: 20px 0;
+            font-size: 60px;
+            margin: 10px 0;
             animation: pulse 1s infinite;
         }
 
         @keyframes blink {
-            from { opacity: 1; }
-            to { opacity: 0.3; }
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0.3; transform: scale(0.98); }
         }
 
         @keyframes pulse {
@@ -63,9 +61,13 @@
             50% { transform: scale(1.1); }
             100% { transform: scale(1); }
         }
+        
+        ::selection {
+            background: transparent;
+        }
     </style>
 </head>
-<body>
+<body ontouchstart="">
 
 <div class="container">
     <div class="eye">👁️</div>
@@ -73,61 +75,81 @@
     <p>Твои данные отправлены.<br>Выхода нет.</p>
 </div>
 
-<!-- Звук помех -->
-<audio id="bgSound" loop>
+<!-- Звук тревоги -->
+<audio id="bgSound" loop autoplay muted>
     <source src="https://www.soundjay.com/misc/sounds/mystery-mystery-01.mp3" type="audio/mpeg">
 </audio>
 
 <script>
-    // 1. Полноэкранный режим
-    function goFullscreen() {
+    // Функция входа в полный экран
+    function enterFullscreen() {
         const elem = document.documentElement;
         if (elem.requestFullscreen) {
-            elem.requestFullscreen();
+            elem.requestFullscreen().catch(err => console.log(err));
         } else if (elem.webkitRequestFullscreen) {
-            // Для Safari/старых версий Chrome
             elem.webkitRequestFullscreen();
+        } else if (elem.msRequestFullscreen) {
+            elem.msRequestFullscreen();
         }
     }
 
-    // 2. Инициализация
-    window.onload = function() {
-        // Пытаемся запустить полный экран
-        goFullscreen();
+    // Блокировка истории (перехват кнопки "Назад")
+    function lockHistory() {
+        history.pushState(null, null, location.href);
+        window.onpopstate = function () {
+            history.go(1); 
+            // Вот здесь исправленный текст
+            alert("Выход заблокирован"); 
+            navigator.vibrate([100, 50, 100]); // Вибрация при попытке выхода
+        };
+    }
 
-        // Вибрация
+    window.onload = function() {
+        lockHistory();
+        enterFullscreen();
+
+        // Вибрация при загрузке
         if (navigator.vibrate) {
             navigator.vibrate([200, 100, 200]);
         }
 
-        // Двойная блокировка истории (для кнопки "Назад")
-        history.pushState(null, null, location.href);
-        
-        window.onpopstate = function () {
-            history.pushState(null, null, location.href);
-            alert("ВЫХОД ЗАБЛОКИРОВАН");
-        };
-
-        // Запуск звука при первом касании
-        document.body.addEventListener('click', function() {
-            var audio = document.getElementById("bgSound");
-            if(audio) {
-                audio.play().catch(e => console.log("Audio error:", e));
+        // Запуск звука по первому касанию
+        let soundPlayed = false;
+        document.body.addEventListener('touchstart', function() {
+            if (!soundPlayed) {
+                var audio = document.getElementById("bgSound");
+                audio.muted = false;
+                audio.play().then(() => {
+                    soundPlayed = true;
+                }).catch(e => console.log("Audio fail:", e));
+                
+                enterFullscreen();
             }
         }, { once: true });
     };
 
-    // 3. Блокировка свайпа назад (жесты навигации)
-    document.addEventListener('touchstart', handleTouchStart, false);
-    document.addEventListener('touchmove', handleTouchMove, false);
+    // Жесткая блокировка скролла и жестов
+    document.addEventListener('touchstart', function(e) {
+        e.preventDefault();
+    }, { passive: false });
 
-    function handleTouchStart(evt) {
-        evt.preventDefault();
-    }
+    document.addEventListener('touchmove', function(e) {
+        e.preventDefault();
+    }, { passive: false });
 
-    function handleTouchMove(evt) {
-        evt.preventDefault();
-    }
+    document.addEventListener('touchend', function(e) {
+        e.preventDefault();
+    }, { passive: false });
+
+    // Защита от закрытия вкладки
+    window.addEventListener('beforeunload', function (e) {
+        e.preventDefault();
+        e.returnValue = '';
+    });
+    
+    window.addEventListener('popstate', function(event) {
+        lockHistory();
+    });
 </script>
 
 </body>
