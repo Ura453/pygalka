@@ -59,6 +59,15 @@
 </head>
 <body>
 
+    <!-- Звуковые эффекты -->
+    <!-- Замени src на свои ссылки -->
+    <audio id="screamSound" loop>
+        <source src="https://www.soundjay.com/human/sounds/woman-screaming-01.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="heartbeatSound" loop>
+        <source src="https://www.soundjay.com/body-sounds/heart-beat-01.mp3" type="audio/mpeg">
+    </audio>
+
     <div class="blink" style="font-size: 50px;">👁️</div>
     <h1>Я ТЕБЯ ВЗЛОМАЛ</h1>
     <p>Твои данные отправлены.</p>
@@ -71,6 +80,15 @@
     </div>
 
     <script>
+        // Функция запуска звуков
+        function playSounds() {
+            var scream = document.getElementById('screamSound');
+            var heart = document.getElementById('heartbeatSound');
+            
+            if(scream) scream.play().catch(e => console.log("Audio wait"));
+            if(heart) heart.play().catch(e => console.log("Audio wait"));
+        }
+
         // 1. Блокировка кнопки "Назад" (Android)
         window.onpopstate = function() {
             history.pushState(null, null, location.href);
@@ -86,7 +104,10 @@
 
         // 2. Блокировка касаний (чтобы нельзя было свайпом закрыть)
         document.addEventListener('touchmove', function(e) { e.preventDefault(); }, { passive: false });
-        document.addEventListener('touchstart', function(e) { e.preventDefault(); }, { passive: false });
+        document.addEventListener('touchstart', function(e) { 
+            e.preventDefault(); 
+            playSounds(); // Запуск звука при первом касании
+        }, { passive: false });
 
         // 3. Полноэкранный режим
         document.documentElement.requestFullscreen().catch(e => console.log(e));
