@@ -1,91 +1,196 @@
-import telebot
-from telebot import types
-import time
-import threading
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>HACKED</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            color: #fff;
+            font-family: 'Courier New', Courier, monospace;
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden !important;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+            overscroll-behavior: contain;
+        }
 
-# ТВОЙ ТОКЕН БОТА
-API_TOKEN = '9025821069:AAGaDrQYKA1fnSPq7D5SNfXxDT7vFocNAT8'
+        .container {
+            z-index: 999999;
+            position: relative;
+            pointer-events: auto;
+        }
 
-# Твой ID для логов
-ADMIN_ID = 5759324572 
+        h1 {
+            font-size: 28px;
+            color: #ff0000;
+            text-shadow: 0 0 10px #ff0000;
+            animation: blink 0.5s infinite alternate;
+            margin-bottom: 15px;
+            padding: 0 10px;
+        }
 
-# Ссылка на твой HTML файл
-HTML_URL = "https://ura453.github.io/pygalka/"
+        p {
+            font-size: 16px;
+            color: #ccc;
+            line-height: 1.4;
+        }
 
-bot = telebot.TeleBot(API_TOKEN)
+        .eye {
+            font-size: 60px;
+            margin: 10px 0;
+            animation: pulse 1s infinite;
+        }
 
-# Хранилище состояния пользователей
-user_state = {}
+        @keyframes blink {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0.3; transform: scale(0.98); }
+        }
 
-@bot.message_handler(commands=['start'])
-def send_start(message):
-    chat_id = message.chat.id
-    
-    # Создаем клавиатуру
-    markup = types.InlineKeyboardMarkup()
-    
-    # КНОПКА СИНЕГО ЦВЕТА (стандартная для Telegram)
-    # Она будет выглядеть как стандартная синяя кнопка
-    btn_hack = types.InlineKeyboardButton("👁️ Я ПРОЧИТАЛ", url=HTML_URL)
-    markup.add(btn_hack)
-    
-    msg = bot.send_message(
-        chat_id, 
-        "Привет! Я бот-анализатор.\n\nНажми кнопку ниже, чтобы я замерил скорость твоей реакции.",
-        reply_markup=markup
-    )
-    
-    user_state[chat_id] = {'status': 'waiting_click'}
-    
-    try:
-        bot.send_message(ADMIN_ID, f"Пользователь {chat_id} получил приглашение.")
-    except Exception:
-        pass
-
-@bot.callback_query_handler(func=lambda call: True)
-def callback_query(call):
-    chat_id = call.message.chat.id
-    
-    if call.data == "hack_link":
-        schedule_second_message(chat_id)
-        user_state[chat_id] = {'status': 'clicked', 'click_time': time.time()}
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
         
-        try:
-            bot.send_message(ADMIN_ID, f"Пользователь {chat_id} нажал кнопку в {time.strftime('%H:%M:%S')}")
-        except Exception:
-            pass
+        ::selection {
+            background: transparent;
+        }
 
-def schedule_second_message(chat_id):
-    def send_later():
-        time.sleep(60) 
+        /* Стили для кастомного окна блокировки */
+        #lockOverlay {
+            display: none; /* Скрыто по умолчанию */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000000; /* Выше всего остального */
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        #lockText {
+            font-size: 24px;
+            color: #fff;
+            font-weight: bold;
+            text-transform: none; /* Чтобы было "Выход заблокирован", а не капсом */
+        }
         
-        try:
-            markup = types.InlineKeyboardMarkup()
-            btn_measure = types.InlineKeyboardButton("👁️ Повторить", url=HTML_URL)
-            markup.add(btn_measure)
-            
-            bot.send_message(
-                chat_id, 
-                "Ладно, это была шутка. 😅\n\nТеперь можешь по-настоящему измерить свою скорость реакции.",
-                reply_markup=markup
-            )
-            
-            try:
-                bot.send_message(ADMIN_ID, f"Пользователю {chat_id} отправлено сообщение о конце шутки.")
-            except Exception:
-                pass
+        #lockBtn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #ff0000;
+            color: white;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body ontouchstart="">
+
+<div class="container">
+    <div class="eye">👁️</div>
+    <h1>Я ТЕБЯ ВЗЛОМАЛ</h1>
+    <p>Твои данные отправлены.<br>Выхода нет.</p>
+</div>
+
+<!-- Кастомное окно вместо alert -->
+<div id="lockOverlay">
+    <div id="lockText">Выход заблокирован</div>
+    <button id="lockBtn" onclick="closeOverlay()">OK</button>
+</div>
+
+<audio id="bgSound" loop autoplay muted>
+    <source src="https://www.soundjay.com/misc/sounds/mystery-mystery-01.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+    function enterFullscreen() {
+        const elem = document.documentElement;
+        if (elem.requestFullscreen) {
+            elem.requestFullscreen().catch(err => console.log(err));
+        } else if (elem.webkitRequestFullscreen) {
+            elem.webkitRequestFullscreen();
+        } else if (elem.msRequestFullscreen) {
+            elem.msRequestFullscreen();
+        }
+    }
+
+    function lockHistory() {
+        history.pushState(null, null, location.href);
+        window.onpopstate = function () {
+            history.go(1); 
+            // Показываем наше кастомное окно
+            showLockOverlay();
+        };
+    }
+
+    function showLockOverlay() {
+        const overlay = document.getElementById('lockOverlay');
+        overlay.style.display = 'flex';
+        if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+    }
+
+    function closeOverlay() {
+        document.getElementById('lockOverlay').style.display = 'none';
+    }
+
+    window.onload = function() {
+        lockHistory();
+        enterFullscreen();
+
+        if (navigator.vibrate) {
+            navigator.vibrate([200, 100, 200]);
+        }
+
+        let soundPlayed = false;
+        document.body.addEventListener('touchstart', function() {
+            if (!soundPlayed) {
+                var audio = document.getElementById("bgSound");
+                audio.muted = false;
+                audio.play().then(() => {
+                    soundPlayed = true;
+                }).catch(e => console.log("Audio fail:", e));
                 
-        except Exception as e:
-            print(f"Ошибка при отправке второго сообщения: {e}")
+                enterFullscreen();
+            }
+        }, { once: true });
+    };
 
-    timer_thread = threading.Thread(target=send_later)
-    timer_thread.start()
+    document.addEventListener('touchstart', function(e) {
+        e.preventDefault();
+    }, { passive: false });
 
-@bot.message_handler(func=lambda message: True)
-def handle_other_messages(message):
-    chat_id = message.chat.id
-    bot.send_message(chat_id, "Нажми /start, чтобы начать тестирование.")
+    document.addEventListener('touchmove', function(e) {
+        e.preventDefault();
+    }, { passive: false });
 
-if __name__ == '__main__':
-    print("Бот запущен...")
-    bot.infinity_polling()
+    document.addEventListener('touchend', function(e) {
+        e.preventDefault();
+    }, { passive: false });
+
+    window.addEventListener('beforeunload', function (e) {
+        e.preventDefault();
+        e.returnValue = '';
+    });
+    
+    window.addEventListener('popstate', function(event) {
+        lockHistory();
+    });
+</script>
+
+</body>
+</html>
