@@ -15,8 +15,8 @@
             align-items: center;
             height: 100vh;
             margin: 0;
-            overflow: hidden; /* Запрет скролла */
-            touch-action: none; /* Запрет жестов браузера */
+            overflow: hidden;
+            touch-action: none;
             user-select: none;
             -webkit-user-select: none;
         }
@@ -24,29 +24,28 @@
             font-size: 24px; 
             text-align: center;
             animation: blinker 1s linear infinite;
+            text-shadow: 0 0 5px red;
         }
         p { color: white; text-align: center; }
-        .blink { animation: blinker 1s linear infinite; }
+        .blink { animation: blinker 1s linear infinite; font-size: 60px;}
         @keyframes blinker { 50% { opacity: 0; } }
         
-        /* Стили для кнопки ОК */
         #lockBtn {
             margin-top: 20px;
             padding: 10px 20px;
-            background: #ff0000; /* Красный фон */
+            background: #ff0000;
             color: white;
             border: 1px solid #ff0000;
             font-size: 18px;
             cursor: pointer;
-            box-shadow: 0 0 15px #ff0000; /* Красное свечение */
+            box-shadow: 0 0 15px #ff0000;
             font-weight: bold;
         }
 
-        /* Оверлей для блокировки */
         #lock-screen {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.95);
+            background: rgba(0,0,0,0.98);
             z-index: 9999;
             display: none;
             justify-content: center;
@@ -59,72 +58,79 @@
 </head>
 <body>
 
-    <!-- Звуковые эффекты -->
-    <!-- Замени src на свои ссылки -->
-    <audio id="screamSound" loop>
-        <source src="https://www.soundjay.com/human/sounds/woman-screaming-01.mp3" type="audio/mpeg">
+    <!-- Звуки (Надежные ссылки с CDN) -->
+    <audio id="screamSound" loop preload="auto">
+        <source src="https://cdn.pixabay.com/audio/2022/10/25/audio_35b7d7e9f6.mp3" type="audio/mpeg">
     </audio>
-    <audio id="heartbeatSound" loop>
-        <source src="https://www.soundjay.com/body-sounds/heart-beat-01.mp3" type="audio/mpeg">
-    </audio>
-
-    <div class="blink" style="font-size: 50px;">👁️</div>
+    
+    <div class="blink">👁️</div>
     <h1>Я ТЕБЯ ВЗЛОМАЛ</h1>
     <p>Твои данные отправлены.</p>
     <p>Выхода нет.</p>
 
-    <!-- Блокирующий экран -->
     <div id="lock-screen">
         ВЫХОД ЗАБЛОКИРОВАН<br>
         <button id="lockBtn" onclick="closeLock()">OK</button>
     </div>
 
     <script>
-        // Функция запуска звуков
-        function playSounds() {
-            var scream = document.getElementById('screamSound');
-            var heart = document.getElementById('heartbeatSound');
-            
-            if(scream) scream.play().catch(e => console.log("Audio wait"));
-            if(heart) heart.play().catch(e => console.log("Audio wait"));
+        // --- ЛОГИКА ЗВУКА И БЛОКИРОВКИ ---
+        
+        const scream = document.getElementById('screamSound');
+        let isAudioStarted = false;
+
+        function startAudio() {
+            if (!isAudioStarted) {
+                scream.volume = 1.0; // Максимальная громкость
+                scream.play().then(() => {
+                    isAudioStarted = true;
+                }).catch(e => console.log("Audio error:", e));
+            }
         }
 
-        // 1. Блокировка кнопки "Назад" (Android)
+        // Запуск звука при первом касании ЭКРАНА (даже мимо кнопок)
+        document.addEventListener('touchstart', function() {
+            startAudio();
+        }, { once: true });
+
+        // Также запускаем при клике по кнопке ОК
+        document.getElementById('lockBtn').addEventListener('click', startAudio);
+
+        // Блокировка "Назад"
         window.onpopstate = function() {
             history.pushState(null, null, location.href);
             showLock();
         };
         
-        // Инициализация истории при загрузке
         history.pushState(null, null, location.href);
         window.addEventListener('popstate', function () {
             history.pushState(null, null, location.href);
             showLock();
         });
 
-        // 2. Блокировка касаний (чтобы нельзя было свайпом закрыть)
+        // Блокировка свайпов
         document.addEventListener('touchmove', function(e) { e.preventDefault(); }, { passive: false });
-        document.addEventListener('touchstart', function(e) { 
-            e.preventDefault(); 
-            playSounds(); // Запуск звука при первом касании
-        }, { passive: false });
+        document.addEventListener('touchstart', function(e) { e.preventDefault(); }, { passive: false });
 
-        // 3. Полноэкранный режим
+        // Полноэкранный режим
         document.documentElement.requestFullscreen().catch(e => console.log(e));
 
-        // Функции блокировки
         function showLock() {
             document.getElementById('lock-screen').style.display = 'flex';
-            if(navigator.vibrate) navigator.vibrate(200);
+            if(navigator.vibrate) navigator.vibrate([100, 50, 100]);
         }
 
         function closeLock() {
             document.getElementById('lock-screen').style.display = 'none';
+            // При закрытии окна снова включаем звук, чтобы он игрел фоном
+            startAudio(); 
         }
 
-        // Вибрация при открытии
+        // Вибрация при загрузке
         window.onload = function() {
             if(navigator.vibrate) navigator.vibrate([100, 50, 100]);
+            // Попытка автозапуска (может сработать не на всех телефонах)
+            startAudio();
         }
     </script>
 </body>
