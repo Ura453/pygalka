@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <!-- Запрещаем зум и скролл -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>System Critical</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            color: #fff;
+            font-family: 'Courier New', Courier, monospace;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none; /* Блокировка жестов */
+        }
+
+        .container {
+            z-index: 9999;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 35px;
+            color: #ff0000;
+            text-shadow: 0 0 10px #ff0000;
+            animation: blink 0.5s infinite alternate;
+            margin-bottom: 20px;
+            padding: 0 10px;
+        }
+
+        p {
+            font-size: 16px;
+            color: #ccc;
+            line-height: 1.5;
+        }
+
+        .eye {
+            font-size: 80px;
+            margin: 20px 0;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes blink {
+            from { opacity: 1; }
+            to { opacity: 0.3; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="eye">👁️</div>
+    <h1>Я ТЕБЯ ВЗЛОМАЛ</h1>
+    <p>Твои данные отправлены.<br>Выхода нет.</p>
+</div>
+
+<!-- Звук помех (опционально) -->
+<audio id="bgSound" loop>
+    <source src="https://www.soundjay.com/misc/sounds/mystery-mystery-01.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+    // 1. Полноэкранный режим
+    function goFullscreen() {
+        const elem = document.documentElement;
+        if (elem.requestFullscreen) {
+            elem.requestFullscreen();
+        } else if (elem.webkitRequestFullscreen) {
+            elem.webkitRequestFullscreen();
+        }
+    }
+
+    // 2. Блокировка кнопки "Назад" (Android Back Button)
+    window.addEventListener('popstate', function(e) {
+        history.pushState(null, null, location.href);
+        setTimeout(() => {
+            alert("Выход заблокирован.");
+        }, 100);
+    });
+
+    // 3. Инициализация
+    window.onload = function() {
+        goFullscreen();
+
+        // Вибрация
+        if (navigator.vibrate) {
+            navigator.vibrate([200, 100, 200]);
+        }
+
+        // Двойная блокировка истории
+        history.pushState(null, null, location.href);
+        window.onpopstate = function () {
+            history.go(1);
+        };
+
+        // Запуск звука при первом касании
+        document.body.addEventListener('click', function() {
+            document.getElementById('bgSound').play().catch(e => console.log(e));
+        }, { once: true });
+    };
+</script>
+
+</body>
+</html>
